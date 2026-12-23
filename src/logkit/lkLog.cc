@@ -592,6 +592,7 @@ FatalChannel::begin ()
 
 LK_EXPORT LogTee fatal (new FatalChannel (), true);
 LK_EXPORT LogTee warn (new WarningChannel (), true);
+LK_EXPORT LogTee debug (new InfoChannel (100, "[debug]"), true);
 LK_EXPORT LogTee info (new InfoChannel (0, "[info]"), true);
 LK_EXPORT LogTee log (new InfoChannel (10, "[log]"), true);
 LK_EXPORT LogTee error (new ErrorChannel (), true);

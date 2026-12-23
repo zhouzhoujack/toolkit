@@ -336,6 +336,9 @@ private:
 /// the output mode. It should be used for general notifications like the beginning of a operation.
 extern LK_EXPORT LogTee log;
 
+/// The static instance of the debug channel; visible at verbosity level 100 and above.
+extern LK_EXPORT LogTee debug;
+
 /// The static instance of the info channel
 extern LK_EXPORT LogTee info;
 
@@ -354,7 +357,7 @@ extern LK_EXPORT LogTee fatal;
  *  @brief Level-bound log targets
  *
  *  Each class embeds the channel it writes to, so the call site only has to
- *  supply the source location.  The LOGI/LOGW/LOGE/LOGF macros (lkGLog.h) are
+ *  supply the source location.  The LOGD/LOGI/LOGW/LOGE/LOGF macros (lkGLog.h) are
  *  thin aliases for these types:
  *
  *      LogInfo (__FILE__, __LINE__) << "message";
@@ -365,6 +368,13 @@ class LogInfo : public LogAt
 public:
   LogInfo (const char *file, int line)
     : LogAt (info, file, line) { }
+};
+
+class LogDebug : public LogAt
+{
+public:
+  LogDebug (const char *file, int line)
+    : LogAt (debug, file, line) { }
 };
 
 class LogWarn : public LogAt

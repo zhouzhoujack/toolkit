@@ -21,6 +21,26 @@ TEST (LogMacros, LogiGoesToTheInfoChannel)
   EXPECT_NE (out.find ("] info message"), std::string::npos);
 }
 
+TEST (LogMacros, LogdIsHiddenByDefaultAndEnabledAtVeryVerboseLevel)
+{
+  int original_verbosity = toolkit::logkit::verbosity ();
+
+  toolkit::logkit::verbosity (10);
+  testing::internal::CaptureStdout ();
+  LOGD << "debug message";
+  std::string out = testing::internal::GetCapturedStdout ();
+  EXPECT_TRUE (out.empty ()) << out;
+
+  toolkit::logkit::verbosity (100);
+  testing::internal::CaptureStdout ();
+  LOGD << "debug message";
+  out = testing::internal::GetCapturedStdout ();
+  EXPECT_NE (out.find ("[debug]["), std::string::npos);
+  EXPECT_NE (out.find ("] debug message"), std::string::npos);
+
+  toolkit::logkit::verbosity (original_verbosity);
+}
+
 TEST (LogMacros, MessageIsPrefixedWithTimeAndLocation)
 {
   testing::internal::CaptureStdout ();
