@@ -12,28 +12,6 @@ namespace toolkit {
 namespace logkit {
 
 /**
- *  @brief Set the verbosity level
- *
- *  Predefined levels are:
- *    0: none
- *    10: basic
- *    11: basic timing
- *    20: detailed 
- *    21: detailed timing
- *    30: verbose
- *    31: verbose timing
- *    100+: very verbose 
- *
- *  The initial level is 10; KLAYOUT_VERBOSITY overrides it.
- */
-LK_EXPORT void verbosity (int level);
-
-/**
- *  @brief Get the verbosity level
- */
-LK_EXPORT int verbosity ();
-
-/**
  *  @brief A "endl" tag class
  *
  *  This class is supposed to issue a end-of-line.

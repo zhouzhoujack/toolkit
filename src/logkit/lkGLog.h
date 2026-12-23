@@ -33,6 +33,75 @@
 
 #include "lkLog.h"
 
+namespace toolkit {
+namespace logkit {
+
+/**
+ *  @brief Set the verbosity level
+ *
+ *  Predefined levels are:
+ *    0: none
+ *    10: basic
+ *    11: basic timing
+ *    20: detailed
+ *    21: detailed timing
+ *    30: verbose
+ *    31: verbose timing
+ *    100+: very verbose
+ *
+ *  The initial level is 10; KLAYOUT_VERBOSITY overrides it.
+ */
+LK_EXPORT void verbosity (int level);
+
+/**
+ *  @brief Get the verbosity level
+ */
+LK_EXPORT int verbosity ();
+
+/**
+ *  @brief Set the program name shown in the log prefix
+ *
+ *  When set, every log line carries an extra "[name]" tag right after the
+ *  level tag:
+ *
+ *      [info][myprog][12:34:56.789 foo.cc:42] message
+ *
+ *  An empty name (the default) means no tag is written.
+ */
+LK_EXPORT void program_name (const std::string &name);
+
+/**
+ *  @brief Get the program name
+ */
+LK_EXPORT const std::string &program_name ();
+
+/**
+ *  @brief Enable or disable all log output
+ *
+ *  When disabled every channel (debug/log/info/warn/error/fatal) drops its
+ *  output: nothing is written to stdout or stderr. The setting is process
+ *  global and is meant as a master switch, e.g. for silent production runs.
+ *
+ *  Its initial value comes from the LOGKIT_ENABLE_LOGS environment variable;
+ *  "0", "off", "false" or "no" (case insensitive) disable the output, any
+ *  other non-empty value enables it, and an unset variable leaves it enabled.
+ *
+ *  A program can override that global setting with
+ *  LOGKIT_ENABLE_LOGS_<PROGNAME>, where <PROGNAME> is the program name
+ *  (see program_name ()) upper-cased with every character other than A-Z and
+ *  0-9 replaced by '_'. E.g. for program "my-app" the variable is
+ *  LOGKIT_ENABLE_LOGS_MY_APP.
+ */
+LK_EXPORT void enable_logs (bool on);
+
+/**
+ *  @brief Returns true if log output is enabled
+ */
+LK_EXPORT bool logs_enabled ();
+
+} // namespace logkit
+} // namespace toolkit
+
 #define LOGD toolkit::logkit::LogDebug (__FILE__, __LINE__)
 #define LOGI toolkit::logkit::LogInfo (__FILE__, __LINE__)
 #define LOGW toolkit::logkit::LogWarn (__FILE__, __LINE__)

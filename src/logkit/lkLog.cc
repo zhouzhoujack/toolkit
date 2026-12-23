@@ -1,5 +1,6 @@
 #include "lkLog.h"
 
+#include "lkGLog.h"
 #include "lkString.h"
 #include "lkHelper.h"
 
@@ -42,6 +43,110 @@ int
 verbosity ()
 {
   return m_verbosity_level;
+}
+
+// ------------------------------------------------
+//  Program name implementation
+
+static std::string m_program_name;
+
+// ------------------------------------------------
+//  Global log enable switch
+
+/**
+ *  @brief Returns the program specific environment variable name
+ *
+ *  "my-app" becomes "LOGKIT_ENABLE_LOGS_MY_APP".
+ */
+static std::string logs_env_name (const std::string &name)
+{
+  std::string r ("LOGKIT_ENABLE_LOGS_");
+  for (const char *cp = name.c_str (); *cp; ++cp) {
+    char c = *cp;
+    if (c >= 'a' && c <= 'z') {
+      c = char (c - 'a' + 'A');
+    } else if (! ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) {
+      c = '_';
+    }
+    r += c;
+  }
+  return r;
+}
+
+/**
+ *  @brief Parses a boolean setting, returning "def" for an empty value
+ */
+static bool parse_logs_setting (const std::string &s, bool def)
+{
+  std::string v = to_lower_case (trim (s));
+  if (v.empty ()) {
+    return def;
+  } else if (v == "0" || v == "off" || v == "false" || v == "no") {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+/**
+ *  @brief Initial value of the log switch
+ *
+ *  The program specific LOGKIT_ENABLE_LOGS_<PROGNAME> variable takes precedence
+ *  over the global LOGKIT_ENABLE_LOGS, so a single program can be switched on
+ *  or off independently of the others.
+ */
+static bool default_logs_enabled ()
+{
+  if (! m_program_name.empty ()) {
+    std::string v = get_env (logs_env_name (m_program_name));
+    if (! v.empty ()) {
+      return parse_logs_setting (v, true);
+    }
+  }
+  return parse_logs_setting (get_env ("LOGKIT_ENABLE_LOGS"), true);
+}
+
+static bool m_logs_enabled = default_logs_enabled ();
+static bool m_logs_explicit = false;
+
+void
+program_name (const std::string &name)
+{
+  m_program_name = name;
+  //  the program specific environment variable can only be resolved once the
+  //  name is known
+  if (! m_logs_explicit) {
+    m_logs_enabled = default_logs_enabled ();
+  }
+}
+
+const std::string &
+program_name ()
+{
+  return m_program_name;
+}
+
+/**
+ *  @brief Writes the "[name]" tag if a program name has been set
+ */
+static void put_program_name (FILE *stream)
+{
+  if (! m_program_name.empty ()) {
+    fprintf (stream, "[%s]", m_program_name.c_str ());
+  }
+}
+
+void
+enable_logs (bool on)
+{
+  m_logs_enabled = on;
+  m_logs_explicit = true;
+}
+
+bool
+logs_enabled ()
+{
+  return m_logs_enabled;
 }
 
 // ------------------------------------------------
@@ -341,9 +446,10 @@ InfoChannel::~InfoChannel ()
 void
 InfoChannel::puts (const char *s)
 {
-  if (verbosity () >= m_verbosity) {
+  if (m_logs_enabled && verbosity () >= m_verbosity) {
     if (take_line_start ()) {
       fputs (m_level, stdout);
+      put_program_name (stdout);
       if (*s != '[') {
         fputs (" ", stdout);
       }
@@ -355,7 +461,7 @@ InfoChannel::puts (const char *s)
 void
 InfoChannel::endl ()
 {
-  if (verbosity () >= m_verbosity) {
+  if (m_logs_enabled && verbosity () >= m_verbosity) {
     fprintf (stdout, "\n");
   }
 }
@@ -363,7 +469,7 @@ InfoChannel::endl ()
 void
 InfoChannel::end ()
 {
-  if (verbosity () >= m_verbosity) {
+  if (m_logs_enabled && verbosity () >= m_verbosity) {
     fflush (stdout);
   }
 }
@@ -411,8 +517,12 @@ WarningChannel::~WarningChannel ()
 void
 WarningChannel::puts (const char *s)
 {
+  if (! m_logs_enabled) {
+    return;
+  }
   if (take_line_start ()) {
     fputs ("[warn]", stdout);
+    put_program_name (stdout);
     if (*s != '[') {
       fputs (" ", stdout);
     }
@@ -423,22 +533,26 @@ WarningChannel::puts (const char *s)
 void
 WarningChannel::endl ()
 {
-  fputs ("\n", stdout);
+  if (m_logs_enabled) {
+    fputs ("\n", stdout);
+  }
 }
 
 void
 WarningChannel::end ()
 {
-  if (m_colorized) {
-    fputs (ANSI_RESET, stdout);
+  if (m_logs_enabled) {
+    if (m_colorized) {
+      fputs (ANSI_RESET, stdout);
+    }
+    fflush (stdout);
   }
-  fflush (stdout);
 }
 
 void
 WarningChannel::begin ()
 {
-  if (m_colorized) {
+  if (m_logs_enabled && m_colorized) {
     fputs (ANSI_BLUE, stdout);
   }
 }
@@ -481,8 +595,12 @@ ErrorChannel::~ErrorChannel ()
 void
 ErrorChannel::puts (const char *s)
 {
+  if (! m_logs_enabled) {
+    return;
+  }
   if (take_line_start ()) {
     fputs ("[error]", stderr);
+    put_program_name (stderr);
     if (*s != '[') {
       fputs (" ", stderr);
     }
@@ -493,22 +611,26 @@ ErrorChannel::puts (const char *s)
 void
 ErrorChannel::endl ()
 {
-  fputs ("\n", stderr);
+  if (m_logs_enabled) {
+    fputs ("\n", stderr);
+  }
 }
 
 void
 ErrorChannel::end ()
 {
-  if (m_colorized) {
-    fputs (ANSI_RESET, stderr);
+  if (m_logs_enabled) {
+    if (m_colorized) {
+      fputs (ANSI_RESET, stderr);
+    }
+    fflush (stderr);
   }
-  fflush (stderr);
 }
 
 void
 ErrorChannel::begin ()
 {
-  if (m_colorized) {
+  if (m_logs_enabled && m_colorized) {
     fputs (ANSI_RED, stderr);
   }
 }
@@ -553,8 +675,12 @@ FatalChannel::~FatalChannel ()
 void
 FatalChannel::puts (const char *s)
 {
+  if (! m_logs_enabled) {
+    return;
+  }
   if (take_line_start ()) {
     fputs ("[fatal]", stderr);
+    put_program_name (stderr);
     if (*s != '[') {
       fputs (" ", stderr);
     }
@@ -565,13 +691,15 @@ FatalChannel::puts (const char *s)
 void
 FatalChannel::endl ()
 {
-  fputs ("\n", stderr);
+  if (m_logs_enabled) {
+    fputs ("\n", stderr);
+  }
 }
 
 void
 FatalChannel::end ()
 {
-  if (m_colorized) {
+  if (m_logs_enabled && m_colorized) {
     fputs (ANSI_RESET, stderr);
   }
   fflush (stderr);
@@ -582,7 +710,7 @@ FatalChannel::end ()
 void
 FatalChannel::begin ()
 {
-  if (m_colorized) {
+  if (m_logs_enabled && m_colorized) {
     fputs (ANSI_RED, stderr);
   }
 }
