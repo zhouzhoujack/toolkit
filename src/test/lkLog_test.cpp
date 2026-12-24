@@ -12,7 +12,7 @@
 TEST (LogMacros, LogiGoesToTheInfoChannel)
 {
   //  LOGI is backed by the info channel, so it is visible even at verbosity 0.
-  toolkit::logkit::verbosity (0);
+  toolkit::logkit::set_verbosity (0);
 
   testing::internal::CaptureStdout ();
   LOGI << "info message";
@@ -24,22 +24,22 @@ TEST (LogMacros, LogiGoesToTheInfoChannel)
 
 TEST (LogMacros, LogdIsHiddenByDefaultAndEnabledAtVeryVerboseLevel)
 {
-  int original_verbosity = toolkit::logkit::verbosity ();
+  int original_verbosity = toolkit::logkit::get_verbosity ();
 
-  toolkit::logkit::verbosity (10);
+  toolkit::logkit::set_verbosity (10);
   testing::internal::CaptureStdout ();
   LOGD << "debug message";
   std::string out = testing::internal::GetCapturedStdout ();
   EXPECT_TRUE (out.empty ()) << out;
 
-  toolkit::logkit::verbosity (100);
+  toolkit::logkit::set_verbosity (100);
   testing::internal::CaptureStdout ();
   LOGD << "debug message";
   out = testing::internal::GetCapturedStdout ();
   EXPECT_NE (out.find ("[debug]["), std::string::npos);
   EXPECT_NE (out.find ("] debug message"), std::string::npos);
 
-  toolkit::logkit::verbosity (original_verbosity);
+  toolkit::logkit::set_verbosity (original_verbosity);
 }
 
 TEST (LogMacros, MessageIsPrefixedWithTimeAndLocation)

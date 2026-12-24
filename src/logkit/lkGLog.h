@@ -51,12 +51,12 @@ namespace logkit {
  *
  *  The initial level is 10; KLAYOUT_VERBOSITY overrides it.
  */
-LK_EXPORT void verbosity (int level);
+LK_EXPORT void set_verbosity (int level);
 
 /**
  *  @brief Get the verbosity level
  */
-LK_EXPORT int verbosity ();
+LK_EXPORT int get_verbosity ();
 
 /**
  *  @brief Set the program name shown in the log prefix

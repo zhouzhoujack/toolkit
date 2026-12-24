@@ -34,13 +34,13 @@ static int default_verbosity ()
 static int m_verbosity_level = default_verbosity ();
 
 void
-verbosity (int level)
+set_verbosity (int level)
 {
   m_verbosity_level = level;
 }
 
 int
-verbosity ()
+get_verbosity ()
 {
   return m_verbosity_level;
 }
@@ -446,7 +446,7 @@ InfoChannel::~InfoChannel ()
 void
 InfoChannel::puts (const char *s)
 {
-  if (m_logs_enabled && verbosity () >= m_verbosity) {
+  if (m_logs_enabled && get_verbosity () >= m_verbosity) {
     if (take_line_start ()) {
       fputs (m_level, stdout);
       put_program_name (stdout);
@@ -461,7 +461,7 @@ InfoChannel::puts (const char *s)
 void
 InfoChannel::endl ()
 {
-  if (m_logs_enabled && verbosity () >= m_verbosity) {
+  if (m_logs_enabled && get_verbosity () >= m_verbosity) {
     fprintf (stdout, "\n");
   }
 }
@@ -469,7 +469,7 @@ InfoChannel::endl ()
 void
 InfoChannel::end ()
 {
-  if (m_logs_enabled && verbosity () >= m_verbosity) {
+  if (m_logs_enabled && get_verbosity () >= m_verbosity) {
     fflush (stdout);
   }
 }
