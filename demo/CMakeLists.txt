@@ -17,6 +17,12 @@ set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Drop a cached toolkit_DIR so the package is always re-resolved from
+# CMAKE_PREFIX_PATH. Otherwise a previous configure would keep pointing at an
+# older installation (e.g. after ./compile.sh --ver ... changed the install
+# prefix) and the demo would no longer be a smoke test of the fresh install.
+unset(toolkit_DIR CACHE)
+
 find_package(toolkit REQUIRED COMPONENTS logkit)
 
 add_executable(logkit_log_demo 
