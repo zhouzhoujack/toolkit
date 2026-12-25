@@ -131,10 +131,10 @@ TEST (LogMacros, CustomTypeWithToStringSpecialisation)
 
 TEST (LogMacros, ProgramNameIsShownAfterLevelTag)
 {
-  EXPECT_EQ (toolkit::logkit::program_name (), "");
+  EXPECT_EQ (toolkit::logkit::get_program_name (), "");
 
-  toolkit::logkit::program_name ("myprog");
-  EXPECT_EQ (toolkit::logkit::program_name (), "myprog");
+  toolkit::logkit::set_program_name ("myprog");
+  EXPECT_EQ (toolkit::logkit::get_program_name (), "myprog");
 
   testing::internal::CaptureStdout ();
   LOGI << "with program";
@@ -143,7 +143,7 @@ TEST (LogMacros, ProgramNameIsShownAfterLevelTag)
   //  [info][myprog][21:41:08.261 lkLog_test.cpp:42] with program
   EXPECT_NE (out.find ("[info][myprog]["), std::string::npos) << out;
 
-  toolkit::logkit::program_name ("");
+  toolkit::logkit::set_program_name ("");
   testing::internal::CaptureStdout ();
   LOGI << "without program";
   out = testing::internal::GetCapturedStdout ();
@@ -152,10 +152,10 @@ TEST (LogMacros, ProgramNameIsShownAfterLevelTag)
 
 TEST (LogMacros, LogsCanBeDisabledGlobally)
 {
-  EXPECT_TRUE (toolkit::logkit::logs_enabled ());
+  EXPECT_TRUE (toolkit::logkit::get_logs_enabled ());
 
-  toolkit::logkit::enable_logs (false);
-  EXPECT_FALSE (toolkit::logkit::logs_enabled ());
+  toolkit::logkit::set_logs_enabled (false);
+  EXPECT_FALSE (toolkit::logkit::get_logs_enabled ());
 
   testing::internal::CaptureStdout ();
   LOGI << "hidden info";
@@ -168,7 +168,7 @@ TEST (LogMacros, LogsCanBeDisabledGlobally)
   std::string err = testing::internal::GetCapturedStderr ();
   EXPECT_TRUE (err.empty ()) << err;
 
-  toolkit::logkit::enable_logs (true);
+  toolkit::logkit::set_logs_enabled (true);
   testing::internal::CaptureStdout ();
   LOGI << "visible again";
   out = testing::internal::GetCapturedStdout ();
@@ -181,20 +181,20 @@ TEST (LogMacros, ProgramSpecificEnvOverridesGlobalSetting)
   setenv ("LOGKIT_ENABLE_LOGS", "0", 1);
   setenv ("LOGKIT_ENABLE_LOGS_MY_TEST_TOOL", "1", 1);
 
-  toolkit::logkit::program_name ("my-test-tool");
-  EXPECT_TRUE (toolkit::logkit::logs_enabled ());
+  toolkit::logkit::set_program_name ("my-test-tool");
+  EXPECT_TRUE (toolkit::logkit::get_logs_enabled ());
 
   setenv ("LOGKIT_ENABLE_LOGS_MY_TEST_TOOL", "0", 1);
-  toolkit::logkit::program_name ("my-test-tool");
-  EXPECT_FALSE (toolkit::logkit::logs_enabled ());
+  toolkit::logkit::set_program_name ("my-test-tool");
+  EXPECT_FALSE (toolkit::logkit::get_logs_enabled ());
 
   //  without a program specific setting the global one applies again
   unsetenv ("LOGKIT_ENABLE_LOGS_MY_TEST_TOOL");
   setenv ("LOGKIT_ENABLE_LOGS", "1", 1);
-  toolkit::logkit::program_name ("my-test-tool");
-  EXPECT_TRUE (toolkit::logkit::logs_enabled ());
+  toolkit::logkit::set_program_name ("my-test-tool");
+  EXPECT_TRUE (toolkit::logkit::get_logs_enabled ());
 
   unsetenv ("LOGKIT_ENABLE_LOGS");
-  toolkit::logkit::program_name ("");
-  toolkit::logkit::enable_logs (true);
+  toolkit::logkit::set_program_name ("");
+  toolkit::logkit::set_logs_enabled (true);
 }
