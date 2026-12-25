@@ -68,12 +68,12 @@ LK_EXPORT int get_verbosity ();
  *
  *  An empty name (the default) means no tag is written.
  */
-LK_EXPORT void program_name (const std::string &name);
+LK_EXPORT void set_program_name (const std::string &name);
 
 /**
  *  @brief Get the program name
  */
-LK_EXPORT const std::string &program_name ();
+LK_EXPORT const std::string &get_program_name ();
 
 /**
  *  @brief Enable or disable all log output
@@ -88,16 +88,16 @@ LK_EXPORT const std::string &program_name ();
  *
  *  A program can override that global setting with
  *  LOGKIT_ENABLE_LOGS_<PROGNAME>, where <PROGNAME> is the program name
- *  (see program_name ()) upper-cased with every character other than A-Z and
+ *  (see set_program_name ()) upper-cased with every character other than A-Z and
  *  0-9 replaced by '_'. E.g. for program "my-app" the variable is
  *  LOGKIT_ENABLE_LOGS_MY_APP.
  */
-LK_EXPORT void enable_logs (bool on);
+LK_EXPORT void set_logs_enabled (bool on);
 
 /**
  *  @brief Returns true if log output is enabled
  */
-LK_EXPORT bool logs_enabled ();
+LK_EXPORT bool get_logs_enabled ();
 
 } // namespace logkit
 } // namespace toolkit

@@ -110,7 +110,7 @@ static bool m_logs_enabled = default_logs_enabled ();
 static bool m_logs_explicit = false;
 
 void
-program_name (const std::string &name)
+set_program_name (const std::string &name)
 {
   m_program_name = name;
   //  the program specific environment variable can only be resolved once the
@@ -121,7 +121,7 @@ program_name (const std::string &name)
 }
 
 const std::string &
-program_name ()
+get_program_name ()
 {
   return m_program_name;
 }
@@ -137,14 +137,14 @@ static void put_program_name (FILE *stream)
 }
 
 void
-enable_logs (bool on)
+set_logs_enabled (bool on)
 {
   m_logs_enabled = on;
   m_logs_explicit = true;
 }
 
 bool
-logs_enabled ()
+get_logs_enabled ()
 {
   return m_logs_enabled;
 }
